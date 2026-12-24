@@ -720,5 +720,5 @@ Meros 则一度推动了层层严格的写入审计，又因为实际流程过�
 
 ## License
 
-本项目采用 [MIT License](LICENSE)。保留了原项目与 safe deployment edition
+本项目采用 [MIT License](LICENSE.upstream)。保留了原项目与 safe deployment edition
 贡献者的版权声明。

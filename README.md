@@ -49,4 +49,6 @@ codex mcp add netease-music-local -- $python -B -u $server
 
 ## 来源与许可
 
-基于 [Rainlxyl/netease-music-mcp-safe](https://github.com/Rainlxyl/netease-music-mcp-safe)，其上游为 [Vael-KY/netease-music-mcp](https://github.com/Vael-KY/netease-music-mcp)。本仓库保留[上游原说明](README.upstream.md)与 [MIT 许可证](LICENSE)。这是独立社区项目。音乐、账号与第三方平台内容仍适用各自的权利和条款。
+基于 [Rainlxyl/netease-music-mcp-safe](https://github.com/Rainlxyl/netease-music-mcp-safe)，其上游为 [Vael-KY/netease-music-mcp](https://github.com/Vael-KY/netease-music-mcp)。上游代码沿用 [MIT 许可证](LICENSE.upstream)，详见[上游原说明](README.upstream.md)。
+
+这是独立社区项目。本地版中由 S4kuzy0 原创的代码和修改采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 许可。音乐、账号与第三方平台内容仍适用各自的权利和条款。

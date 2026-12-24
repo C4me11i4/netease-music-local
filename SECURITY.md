@@ -1,6 +1,6 @@
 # Security Policy
 
-This is a personal, independent open-source project. Each deployment owner is responsible for
+This is a personal, independent source-available project. Each deployment owner is responsible for
 protecting the credentials and account configured for that deployment.
 
 ## Report issues without secrets
