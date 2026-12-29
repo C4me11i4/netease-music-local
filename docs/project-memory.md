@@ -6,7 +6,7 @@
 - Upstream baseline: `39c995e89498f3044fb964f89f275ecf6b46b0b7` (MIT).
 - Preserve all existing unrelated MCP configurations. No account playlist or like mutations are required.
 - Local adapter uses the official MCP Python SDK over stdio. Account state persists in ignored `.local/session.sqlite3`; a transient loopback-only login page exists only while its MCP process is alive.
-- `library_tools.py` identifies the owned `specialType=5` playlist, retains complete upstream ID order and missing positions, batches details in groups of 50, and checks recommendation candidates against the entire liked library.
+- `netease_mcp/library_tools.py` identifies the owned `specialType=5` playlist, retains complete upstream ID order and missing positions, batches details in groups of 50, and checks recommendation candidates against the entire liked library.
 - Upstream playlist order is preserved. Exact like timestamps and manual reorder history are not currently verified; never fabricate them.
 - Original hosted HTTP implementation remains available as upstream reference. Local entry point is `local_mcp.py`.
 

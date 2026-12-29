@@ -4,7 +4,7 @@ This local edition extends Rain's MIT-licensed server with the official MCP Pyth
 
 ## Install and connect
 
-Use Python 3.13. Create a virtual environment in the project and install `requirements-local.lock.txt`. The lock records the exact dependency versions used for this installation. `requirements-local.txt` expresses the supported direct dependency ranges.
+Run the commands below from the [repository root](../) with Python 3.13. Create a virtual environment in the project and install `requirements-local.lock.txt`. The lock records the exact dependency versions used for this installation. `requirements-local.txt` expresses the supported direct dependency ranges.
 
 ```powershell
 py -V:3.13 -m venv .venv

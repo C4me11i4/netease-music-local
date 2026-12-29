@@ -2,7 +2,7 @@
 
 把自己的网易云音乐歌单接入本机 MCP 客户端。可以按歌单原顺序查看「我喜欢的音乐」，也可以把一批候选歌曲与**整个喜欢列表**比对，找出还没点过红心的歌。
 
-[本地运行手册](LOCAL.md) · [查询与分页实现](netease_mcp/library_tools.py) · [新作筛选脚本](weekly_releases.py) · [安全说明](SECURITY.md)
+[本地运行手册](docs/LOCAL.md) · [预览本周新作](#预览关注制作人的本周新作) · [文档与源码导航](docs/) · [安全说明](SECURITY.md)
 
 本地服务走 stdio，默认关闭音乐库写入。登录会话留在本机，查询需要访问网易云音乐。这里处理歌曲信息和音乐库操作，播放与下载请使用网易云客户端。
 
@@ -36,7 +36,7 @@ codex mcp add netease-music-local -- $python -B -u $server
 
 ## 允许修改音乐库
 
-在 MCP 启动参数的脚本路径后加 `--library-writes`，或为服务进程设置 `NETEASE_MCP_ENABLE_WRITES=true`，然后重新连接。可以管理自建歌单、歌曲红心、专辑与歌单收藏和艺人关注。新建歌单默认私密。写入会记录审计信息，删除歌单后无法恢复其原 ID。操作与撤销条件见[音乐库写入说明](LOCAL.md#music-library-writes)。
+在 MCP 启动参数的脚本路径后加 `--library-writes`，或为服务进程设置 `NETEASE_MCP_ENABLE_WRITES=true`，然后重新连接。可以管理自建歌单、歌曲红心、专辑与歌单收藏和艺人关注。新建歌单默认私密。写入会记录审计信息，删除歌单后无法恢复其原 ID。操作与撤销条件见[音乐库写入说明](docs/LOCAL.md#music-library-writes)。
 
 ## 预览关注制作人的本周新作
 
@@ -46,7 +46,15 @@ codex mcp add netease-music-local -- $python -B -u $server
 .\.venv\Scripts\python.exe -X utf8 -B weekly_releases.py --preview
 ```
 
-它按北京时间的周一至周日筛选作品，核对已关注制作人的署名，跳过无法确认的条目。**脚本不带参数就会同步歌单**，与 MCP 的写入开关分开控制。确认要更新账号时才将 `--preview` 换成 `--once`，脚本会创建或补充当周的私密歌单。Windows 登录后台运行、暂停和恢复见[监测说明](LOCAL.md#sync-weekly-releases-from-followed-producers)。
+它按北京时间的周一至周日筛选作品，核对已关注制作人的署名，跳过无法确认的条目。**脚本不带参数就会同步歌单**，与 MCP 的写入开关分开控制。确认要更新账号时才将 `--preview` 换成 `--once`，脚本会创建或补充当周的私密歌单。Windows 登录后台运行、暂停和恢复见[监测说明](docs/LOCAL.md#sync-weekly-releases-from-followed-producers)。
+
+## 从哪里看代码
+
+| 想了解的功能 | 入口 | 实现 |
+| --- | --- | --- |
+| 本地客户端怎样读取整个歌单 | [local_mcp.py](local_mcp.py) | [分页与缺失曲目处理](netease_mcp/library_tools.py) |
+| 会话怎样保存在本机 | [server.py](server.py) | [会话选择](netease_mcp/netease_session.py) · [SQLite 存储](netease_mcp/persistence.py) |
+| 怎样判断新作属于本周 | [weekly_releases.py](weekly_releases.py) | [作品扫描](release_watch.py) · [制作人筛选](netease_mcp/weekly_release_filter.py) |
 
 ## 本机数据与验证
 
@@ -56,6 +64,6 @@ codex mcp add netease-music-local -- $python -B -u $server
 
 ## 来源与许可
 
-本地版基于 [Rainlxyl/netease-music-mcp-safe](https://github.com/Rainlxyl/netease-music-mcp-safe)，其上游为 [Vael-KY/netease-music-mcp](https://github.com/Vael-KY/netease-music-mcp)。上游代码沿用 [MIT 许可](LICENSE.upstream)，见[上游原说明](README.upstream.md)。[部署后的 HTTP 连接文档](docs/CONNECT_CODEX.md)适用于远端服务。
+本地版基于 [Rainlxyl/netease-music-mcp-safe](https://github.com/Rainlxyl/netease-music-mcp-safe)，其上游为 [Vael-KY/netease-music-mcp](https://github.com/Vael-KY/netease-music-mcp)。上游代码沿用 [MIT 许可](LICENSE.upstream)，见[上游原说明](docs/README.upstream.md)。[部署后的 HTTP 连接文档](docs/CONNECT_CODEX.md)适用于远端服务。
 
 本项目由社区独立维护。S4kuzy0 在本地版中的原创代码和修改采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。音乐、账号和平台内容沿用各自的权利与条款。

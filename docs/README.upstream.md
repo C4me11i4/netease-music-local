@@ -1,6 +1,6 @@
 # Rain's NetEase Music MCP
 
-Local stdio edition: see [LOCAL.md](LOCAL.md) for local QR login, complete liked-library reads, setup, verification, and data boundaries. Project continuity is maintained in [MEMORY.md](MEMORY.md).
+Local stdio edition: see [LOCAL.md](LOCAL.md) for local QR login, complete liked-library reads, setup, verification, and data boundaries. Project continuity is maintained in [project notes](project-memory.md).
 
 > 把平台给出的零散推荐，整理成真正属于一个人的每日聆听体验。
 
@@ -17,7 +17,7 @@ account writes.
 **项目身份：** 这是一个个人维护的独立开源项目，派生自
 [Vael-KY/netease-music-mcp](https://github.com/Vael-KY/netease-music-mcp)，依据 MIT License
 发布；项目与网易公司没有隶属、合作或背书关系。它使用未公开的网易云 Web 接口，上游行为
-可能变化；部署者有责任保护自己的凭据。另见 [Security Policy](SECURITY.md)。
+可能变化；部署者有责任保护自己的凭据。另见 [Security Policy](../SECURITY.md)。
 
 ## What can I do with it?
 
@@ -720,5 +720,5 @@ Meros 则一度推动了层层严格的写入审计，又因为实际流程过�
 
 ## License
 
-本项目采用 [MIT License](LICENSE.upstream)。保留了原项目与 safe deployment edition
+本项目采用 [MIT License](../LICENSE.upstream)。保留了原项目与 safe deployment edition
 贡献者的版权声明。

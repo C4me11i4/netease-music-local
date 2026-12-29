@@ -16,7 +16,7 @@ Run these commands from the repository root. A path such as C:\path\to\netease-m
 Activation is optional. Calling the virtual-environment interpreter directly avoids PowerShell execution-policy issues:
 
     .\.venv\Scripts\python.exe --version
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+    .\.venv\Scripts\python.exe -m pip install -r requirements-local.lock.txt
     .\.venv\Scripts\python.exe -m pip check
     .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 
