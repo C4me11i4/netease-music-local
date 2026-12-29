@@ -21,7 +21,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from release_watch import Release, scan_feed, valid_id
-from weekly_release_filter import ROLE_SCHEMA, filter_releases, locally_verified_producers
+from netease_mcp.weekly_release_filter import ROLE_SCHEMA, filter_releases, locally_verified_producers
 
 TIMEZONE = ZoneInfo("Asia/Shanghai")
 WEEK = timedelta(days=7)

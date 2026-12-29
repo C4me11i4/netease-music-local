@@ -31,7 +31,7 @@ os.environ.update({
 })
 
 import server as upstream
-import library_tools
+from netease_mcp import library_tools
 import mcp.types as types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server

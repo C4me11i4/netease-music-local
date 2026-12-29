@@ -7,9 +7,9 @@ from urllib.parse import parse_qs, urlparse
 from pathlib import Path
 from unittest import mock
 
-import library_tools as library
-from netease_session import SessionManager
-from persistence import PersistentStore
+from netease_mcp import library_tools as library
+from netease_mcp.netease_session import SessionManager
+from netease_mcp.persistence import PersistentStore
 
 
 def song(song_id):

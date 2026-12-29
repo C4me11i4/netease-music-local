@@ -29,7 +29,7 @@ from http import HTTPStatus
 from typing import Any, Callable
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from image_safety import normalize_cover_image, validate_file_reference
+from netease_mcp.image_safety import normalize_cover_image, validate_file_reference
 from netease_song_catalog import (
     fetch_song_records,
     search_song_records,
@@ -37,7 +37,7 @@ from netease_song_catalog import (
     song_duration_ms,
     song_summary as _song_summary,
 )
-from netease_session import (
+from netease_mcp.netease_session import (
     SessionManager,
     cookie_from_login_response,
     create_web_qr_context,
@@ -46,7 +46,7 @@ from netease_session import (
     qr_png,
     weapi_encrypt,
 )
-from persistence import PersistentStore, utc_now
+from netease_mcp.persistence import PersistentStore, utc_now
 
 
 LOG = logging.getLogger("netease_music_mcp")

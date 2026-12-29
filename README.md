@@ -2,7 +2,7 @@
 
 把自己的网易云音乐歌单接入本机 MCP 客户端。可以按歌单原顺序查看「我喜欢的音乐」，也可以把一批候选歌曲与**整个喜欢列表**比对，找出还没点过红心的歌。
 
-[本地运行手册](LOCAL.md) · [查询与分页实现](library_tools.py) · [新作筛选脚本](weekly_releases.py) · [安全说明](SECURITY.md)
+[本地运行手册](LOCAL.md) · [查询与分页实现](netease_mcp/library_tools.py) · [新作筛选脚本](weekly_releases.py) · [安全说明](SECURITY.md)
 
 本地服务走 stdio，默认关闭音乐库写入。登录会话留在本机，查询需要访问网易云音乐。这里处理歌曲信息和音乐库操作，播放与下载请使用网易云客户端。
 

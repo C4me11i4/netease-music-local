@@ -15,7 +15,7 @@ from typing import Any, Callable
 from Crypto.Cipher import AES
 from Crypto.PublicKey import RSA
 
-from persistence import PersistentStore, utc_now
+from .persistence import PersistentStore, utc_now
 
 
 SESSION_COOKIE_NAMES = ("MUSIC_U", "__csrf")

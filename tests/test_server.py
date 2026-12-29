@@ -21,8 +21,8 @@ from unittest import mock
 
 from PIL import Image
 
-import image_safety
-from persistence import PersistentStore, utc_now
+from netease_mcp import image_safety
+from netease_mcp.persistence import PersistentStore, utc_now
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1035,7 +1035,7 @@ class NetEaseSessionTests(unittest.TestCase):
         self.assertEqual(manager.get_csrf(), "persisted-csrf")
 
     def test_csrf_parsing_uses_the_last_duplicate(self):
-        from netease_session import extract_csrf, normalize_session_cookie
+        from netease_mcp.netease_session import extract_csrf, normalize_session_cookie
 
         raw = "__csrf=old; MUSIC_U=synthetic; __csrf=new"
         self.assertEqual(extract_csrf(raw), "new")
@@ -1155,7 +1155,7 @@ class NetEaseSessionTests(unittest.TestCase):
             self.assertGreater(image.width, 100)
 
     def test_weapi_qr_payload_encryption_has_expected_form_fields(self):
-        from netease_session import weapi_encrypt
+        from netease_mcp.netease_session import weapi_encrypt
 
         encrypted = weapi_encrypt('{"type":3}', "abcdefghijklmnop")
         self.assertEqual(set(encrypted), {"params", "encSecKey"})
