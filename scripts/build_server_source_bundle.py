@@ -60,6 +60,20 @@ def read_archive(raw: bytes) -> dict[str, bytes]:
     return result
 
 
+def write_zip(contents: dict[str, bytes]) -> bytes:
+    # Stored members avoid platform-dependent DEFLATE output. The archive is
+    # small and is intended for byte-for-byte release review across runners.
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w") as archive:
+        for name, data in sorted(contents.items()):
+            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_STORED
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, data)
+    return output.getvalue()
+
+
 def make_bundle(raw: bytes, revision: str) -> bytes:
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Use a full commit SHA")
@@ -75,16 +89,7 @@ def make_bundle(raw: bytes, revision: str) -> bytes:
                   for name, data in sorted(contents.items())},
     }
     contents[MANIFEST] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
-    output = io.BytesIO()
-    with zipfile.ZipFile(output, "w") as archive:
-        for name, data in sorted(contents.items()):
-            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.create_system = 3
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, data)
-    return output.getvalue()
-
+    return write_zip(contents)
 
 def archived_commit(repo: Path, requested: str) -> tuple[str, bytes]:
     if requested != "HEAD" and not re.fullmatch(r"[0-9a-f]{40}", requested):
@@ -93,12 +98,41 @@ def archived_commit(repo: Path, requested: str) -> tuple[str, bytes]:
         ["git", "-C", str(repo), "rev-parse", "--verify", requested + "^{commit}"],
         text=True, timeout=15,
     ).strip()
-    # Git archive reads committed blobs, not the potentially dirty worktree.
-    data = subprocess.check_output(
-        ["git", "-C", str(repo), "archive", "--format=zip", revision, "--", *FILES],
-        timeout=30,
+    # git archive can apply checkout filters (including CRLF conversion).
+    # Enumerate regular blobs in the exact tree and read the raw object bytes.
+    listing = subprocess.check_output(
+        ["git", "-C", str(repo), "ls-tree", "-r", "-l", "-z", revision, "--", *FILES],
+        timeout=15,
     )
-    return revision, data
+    entries = {}
+    total = 0
+    expected = set(FILES)
+    for row in listing.split(b"\0"):
+        if not row:
+            continue
+        header, sep, path = row.partition(b"\t")
+        if not sep:
+            raise ValueError("Malformed git tree entry")
+        mode, kind, oid, length = header.split()
+        name = path.decode("utf-8")
+        if (name not in expected or name in entries or kind != b"blob"
+            or mode not in (b"100644", b"100755")
+            or not re.fullmatch(rb"[0-9a-f]{40}", oid)):
+            raise ValueError("Unexpected, duplicate, or non-regular tracked source member")
+        size = int(length)
+        total += size
+        if size < 0 or size > MAX_MEMBER or total > MAX_TOTAL:
+            raise ValueError("Tracked source exceeds bounded member/total size")
+        entries[name] = (oid.decode("ascii"), size)
+    if set(entries) != expected:
+        raise ValueError("Required tracked source files missing from git tree")
+    contents = {}
+    for name, (oid, length) in entries.items():
+        raw = subprocess.check_output(["git", "-C", str(repo), "cat-file", "blob", oid], timeout=10)
+        if len(raw) != length:
+            raise ValueError("Tracked blob size differs from tree entry")
+        contents[name] = raw
+    return revision, write_zip(contents)
 
 
 def main(argv=None):

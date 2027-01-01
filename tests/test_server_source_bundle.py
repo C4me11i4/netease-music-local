@@ -5,6 +5,7 @@ import json
 import stat
 import unittest
 import zipfile
+from unittest.mock import patch
 from scripts import build_server_source_bundle as bundle
 
 SHA = "1" * 40
@@ -58,3 +59,37 @@ class SourceBundleTests(unittest.TestCase):
     def test_requires_fixed_commit_sha(self):
         with self.assertRaisesRegex(ValueError, "commit SHA"):
             bundle.make_bundle(synthetic_archive(), "short-sha")
+
+    def test_raw_blob_bytes_and_storage_are_platform_invariant(self):
+        # Simulate exact committed LF blobs, independent of checkout filters.
+        payloads = {name: (name + "\nsecond line\n").encode() for name in bundle.FILES}
+        ids = {name: sha256(name.encode()).hexdigest()[:40] for name in payloads}
+        lookup = {ids[name]: data for name, data in payloads.items()}
+        rows = b"".join(("100644 blob %s %d\t%s\0" % (ids[name], len(data), name)).encode()
+                        for name, data in payloads.items())
+
+        def git(args, **kwargs):
+            if "rev-parse" in args:
+                return SHA + "\n"
+            if "ls-tree" in args:
+                return rows
+            if "cat-file" in args:
+                return lookup[args[-1]]
+            raise AssertionError("Checkout-filtering archive command must not be used")
+
+        with patch.object(bundle.subprocess, "check_output", side_effect=git) as command:
+            revision, raw = bundle.archived_commit(bundle.ROOT, "HEAD")
+        self.assertEqual(revision, SHA)
+        self.assertEqual(command.call_count, 2 + len(bundle.FILES))
+        with zipfile.ZipFile(io.BytesIO(bundle.make_bundle(raw, revision))) as artifact:
+            for name, source in payloads.items():
+                self.assertEqual(artifact.read(name), source)
+                self.assertNotIn(b"\r\n", artifact.read(name))
+                self.assertEqual(artifact.getinfo(name).compress_type, zipfile.ZIP_STORED)
+
+    def test_rejects_symlink_mode_in_tracked_tree_before_reading_blobs(self):
+        entry = ("120000 blob %s 8\tserver.py\0" % SHA).encode()
+        with patch.object(bundle.subprocess, "check_output", side_effect=[SHA+"\n", entry]) as command:
+            with self.assertRaisesRegex(ValueError, "non-regular"):
+                bundle.archived_commit(bundle.ROOT, SHA)
+        self.assertEqual(command.call_count, 2)
