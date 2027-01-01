@@ -26,11 +26,11 @@ FILES = (
     "requirements.txt", "requirements-local.txt", "requirements-local.lock.txt",
     "pyproject.toml", "zbpack.json",
     "scripts/check_dev_environment.ps1", "scripts/local_session.py",
-    "scripts/build_server_source_bundle.py",
+    "scripts/build_server_source_bundle.py", "scripts/check_runtime_dependencies.py",
     "tests/test_image_safety_policy.py", "tests/test_image_safety_transport.py",
     "tests/test_local_library.py", "tests/test_release_watch.py",
     "tests/test_server.py", "tests/test_weekly_releases.py",
-    "tests/test_server_source_bundle.py",
+    "tests/test_server_source_bundle.py", "tests/test_runtime_dependencies.py",
 )
 MANIFEST = "SERVER_SOURCE_BUNDLE.json"
 MAX_TOTAL = 16 * 1024 * 1024

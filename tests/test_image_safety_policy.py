@@ -65,3 +65,23 @@ class ImageSafetyLocalPolicyTests(unittest.TestCase):
             self.assertEqual(Image.MAX_IMAGE_PIXELS,4)
         finally:
             Image.MAX_IMAGE_PIXELS = ambient
+
+    def test_disallowed_decoder_is_not_invoked_even_before_format_rejection(self):
+        # Plain in-memory grayscale fixture; no malformed or crashing file.
+        from PIL import TiffImagePlugin
+        buf = io.BytesIO()
+        with Image.new("L", (1, 1), 127) as pixel:
+            pixel.save(buf, format="TIFF")
+        with patch.object(TiffImagePlugin.TiffImageFile, "_open",
+                          side_effect=AssertionError("TIFF decoder invoked")) as decoder:
+            with self.assertRaises(ValueError):
+                self.normalize(10, buf.getvalue())
+            decoder.assert_not_called()
+
+    def test_verification_and_decode_both_receive_explicit_allowed_formats(self):
+        original = Image.open
+        with patch.object(image_safety.Image, "open", wraps=original) as opened:
+            self.normalize(6)
+        self.assertEqual(opened.call_count, 2)
+        self.assertEqual(set(opened.call_args_list[0].kwargs["formats"]), {"PNG", "JPEG"})
+        self.assertEqual(set(opened.call_args_list[1].kwargs["formats"]), {"PNG"})

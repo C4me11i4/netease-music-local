@@ -55,3 +55,15 @@ Run the existing CI image-safety gate locally with:
 This focused suite uses the installed Pillow package and synthetic, fully mocked DNS/socket/TLS
 responses. No account, network service, media library, actual download or credential is involved.
 The existing CI job subsequently runs the full local MCP unittest suite with its normal requirements.
+
+### Image decoder scope and upstream advisory
+
+The cover decoder limits Pillow to PNG/JPEG plugins before opening untrusted bytes, then restricts
+the second decode to the already validated format. This is a positive-format boundary rather than
+opening every supported Pillow format and rejecting afterwards.
+
+The public advisory [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+(CVE-2026-137940; checked 2027-01-02) reports an ImageMath integer-arithmetic denial of service in
+Pillow versions through 13.0.0 and lists no patched release. This server does not invoke ImageMath
+divide/modulo; the decoder allowlist is separate defense in depth, not a claim that the upstream
+dependency advisory is resolved. Review the advisory before selecting a replacement pin.

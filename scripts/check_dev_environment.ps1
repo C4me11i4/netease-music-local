@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([switch]$Locked)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -87,40 +87,16 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Host ($pipCheck -join [Environment]::NewLine)
 
-Write-Step "requirements.txt imports"
-$requirementsPath = Join-Path $repoRoot "requirements.txt"
-if (-not (Test-Path -LiteralPath $requirementsPath -PathType Leaf)) {
-    Stop-Check 23 "requirements.txt does not exist."
+Write-Step "local runtime dependency and SDK API contract"
+$dependencyArgs = @("-B", (Join-Path $repoRoot "scripts\check_runtime_dependencies.py"), "--mode", "local")
+if ($Locked) {
+    $dependencyArgs += "--expect-lock"
 }
-$distributionNames = @(
-    Get-Content -LiteralPath $requirementsPath |
-        ForEach-Object {
-            $line = ($_ -split "#", 2)[0].Trim()
-            if ($line -and -not $line.StartsWith("-")) {
-                $match = [regex]::Match($line, "^[A-Za-z0-9_.-]+")
-                if ($match.Success) { $match.Value }
-            }
-        } |
-        Sort-Object -Unique
-)
-$importCode = @"
-import importlib.metadata
-import importlib.util
-import sys
-name = sys.argv[1]
-mapping = importlib.metadata.packages_distributions()
-modules = sorted(m for m, ds in mapping.items() if any(d.lower() == name.lower() for d in ds))
-if not modules or any(importlib.util.find_spec(m) is None for m in modules):
-    print(f"{name}: not importable")
-    raise SystemExit(1)
-print(f"{name}: importable")
-"@
-foreach ($distribution in $distributionNames) {
-    $importResult = @(& $python -c $importCode $distribution 2>&1)
-    if ($LASTEXITCODE -ne 0) {
-        Stop-Check 24 ("A declared dependency is not importable: {0}" -f $distribution)
-    }
-    Write-Host ($importResult -join [Environment]::NewLine)
+$dependencyResult = @(& $python @dependencyArgs 2>&1)
+$dependencyExit = $LASTEXITCODE
+Write-Host ($dependencyResult -join [Environment]::NewLine)
+if ($dependencyExit -ne 0) {
+    Stop-Check 24 "Local runtime dependency/API preflight failed."
 }
 
 Write-Step "unittest"

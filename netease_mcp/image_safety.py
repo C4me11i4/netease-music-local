@@ -227,7 +227,9 @@ def normalize_cover_image(
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(io.BytesIO(source)) as probe:
+            # Whitelist decoders before Pillow opens any untrusted file. A
+            # post-open format check alone would still invoke unrelated plugins.
+            with Image.open(io.BytesIO(source), formats=tuple(MIME_BY_FORMAT)) as probe:
                 source_format = probe.format
                 check_dimensions(probe)
                 probe.verify()
@@ -241,7 +243,7 @@ def normalize_cover_image(
                 suffix = "." + file_name.rsplit(".", 1)[-1].lower()
                 if suffix not in EXTENSIONS_BY_FORMAT[source_format]:
                     raise ValueError("The filename extension does not match the image contents.")
-            with Image.open(io.BytesIO(source)) as opened:
+            with Image.open(io.BytesIO(source), formats=(source_format,)) as opened:
                 width, height = check_dimensions(opened)
                 opened.load()
                 image = ImageOps.exif_transpose(opened).convert("RGB")

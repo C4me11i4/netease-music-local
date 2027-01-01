@@ -37,3 +37,20 @@ The code-only deployment bundle is built from a committed revision with the foll
 Specify an exact 40-character commit SHA instead of HEAD for release review. The output ZIP uses an explicit tracked-source allowlist and reads raw commit blobs (bypassing checkout line-ending filters), stores members deterministically, never reads working-tree configuration, excludes .env, local databases, user media, credentials and caches, includes the licenses, deployment/dependency files and both server entrypoints, and contains SHA-256 evidence for every file in SERVER_SOURCE_BUNDLE.json. This is not a wheel, executable or dependency installer; the existing Python 3.13 and requirements/deployment instructions still apply. The builder never uploads or publishes an artifact.
 
 The CI workflow extracts the actual source ZIP into a temporary directory, syntax-compiles the two entrypoints without executing them, and reruns the mocked image-safety regressions from the extracted source. No real account/service operation is performed by this artifact gate. The existing full suite remains in CI. The source-bundle format has its own no-network manifest/allowlist tests.
+
+## Installation readiness and the Windows lock
+
+Run the same dependency/API readiness gate that CI uses after dependency installation:
+
+    python -B scripts/check_runtime_dependencies.py --mode local
+
+The local mode follows requirements-local.txt and its included hosted requirements, checks installed
+distribution version constraints, and verifies that the documented Windows lock includes compatible
+direct pins. It also imports only the declared libraries' required public API symbols, including the
+MCP SDK client/stdio/low-level server types, without calling them or importing/starting either application.
+For the hosted-only deployment, use --mode hosted instead.
+
+On Windows, if the documented exact lock file was used, add --expect-lock to verify all pinned versions.
+The existing check_dev_environment.ps1 includes the local readiness gate; pass -Locked when reviewing
+the exact Windows installation. CI intentionally uses requirements-local.txt on Linux and reports direct
+pin drift; passing the Linux CI is not proof that all Windows lock versions have been installed or tested.
