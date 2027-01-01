@@ -129,12 +129,20 @@ def normalize_cover_image(
         raise ValueError("The image exceeds the configured file-size limit.")
     if not source:
         raise ValueError("The uploaded image is empty.")
-    Image.MAX_IMAGE_PIXELS = max_pixels
+    def check_dimensions(image):
+        width, height = image.size
+        if width < 1 or height < 1 or width * height > max_pixels:
+            raise ValueError("The image dimensions exceed the configured pixel limit.")
+        return width, height
+
+    # Pillow's process-wide decompression-bomb policy must not be changed by
+    # a single incoming request. Treat this request's limit as an extra check.
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             with Image.open(io.BytesIO(source)) as probe:
                 source_format = probe.format
+                check_dimensions(probe)
                 probe.verify()
             if source_format not in MIME_BY_FORMAT:
                 raise ValueError("The file contents are not a supported PNG or JPEG image.")
@@ -147,10 +155,8 @@ def normalize_cover_image(
                 if suffix not in EXTENSIONS_BY_FORMAT[source_format]:
                     raise ValueError("The filename extension does not match the image contents.")
             with Image.open(io.BytesIO(source)) as opened:
+                width, height = check_dimensions(opened)
                 opened.load()
-                width, height = opened.size
-                if width < 1 or height < 1 or width * height > max_pixels:
-                    raise ValueError("The image dimensions exceed the configured pixel limit.")
                 image = ImageOps.exif_transpose(opened).convert("RGB")
                 side = min(image.size)
                 left = (image.width - side) // 2
