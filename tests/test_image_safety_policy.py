@@ -31,7 +31,7 @@ class ImageSafetyLocalPolicyTests(unittest.TestCase):
             self.assertEqual(meta["source_width"],2)
             self.assertEqual(meta["source_height"],3)
             self.assertEqual(Image.MAX_IMAGE_PIXELS, ambient)
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, "safe PNG or JPEG.*dimensions"):
                 self.normalize(5)
             self.assertEqual(Image.MAX_IMAGE_PIXELS, ambient)
             with self.assertRaises(ValueError):

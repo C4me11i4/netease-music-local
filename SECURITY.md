@@ -37,3 +37,21 @@ interactive security challenge: the Yidun loader from `cstaticdun.126.net` and t
 fingerprint script from `st.music.163.com`, with a narrowly scoped page-specific CSP. The challenge
 proof and device token stay in the in-memory QR attempt request path; they are not logged, returned
 through MCP, or written to SQLite. This integration does not automate or bypass the challenge.
+
+## File-reference image transport
+
+For the image-reference downloader only, HTTPS on port 443 and credential-free URLs are required.
+Each redirect is validated independently. All resolved addresses must be public; mixed public/private
+answers are rejected. The connection uses the exact vetted numeric socket address, not a second
+hostname lookup. The original hostname is preserved for HTTP Host, TLS SNI and certificate/hostname
+verification. Ambient HTTP(S) proxy configuration is intentionally disabled for this downloader;
+deployments that cannot connect directly should fail rather than weaken that check. These checks
+are not a replacement for deployment egress policy or proof against all network routing behavior.
+
+Run the existing CI image-safety gate locally with:
+
+    python -B -m unittest discover -s tests -p 'test_image_safety*.py' -v
+
+This focused suite uses the installed Pillow package and synthetic, fully mocked DNS/socket/TLS
+responses. No account, network service, media library, actual download or credential is involved.
+The existing CI job subsequently runs the full local MCP unittest suite with its normal requirements.
