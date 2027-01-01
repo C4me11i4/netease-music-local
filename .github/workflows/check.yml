@@ -17,3 +17,10 @@ jobs:
         run: python -B -m unittest discover -s tests -p 'test_image_safety*.py' -v
       - name: Existing full local MCP unittest suite
         run: python -B -m unittest discover -s tests -q
+      - name: Build and smoke the actual server source bundle (not uploaded)
+        run: |
+          python -B scripts/build_server_source_bundle.py --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/netease-mcp-server-source.zip"
+          python -B -m zipfile -e "$RUNNER_TEMP/netease-mcp-server-source.zip" "$RUNNER_TEMP/netease-mcp-server-source"
+          cd "$RUNNER_TEMP/netease-mcp-server-source"
+          python -B -c "from pathlib import Path; [compile(Path(name).read_bytes(),name,'exec') for name in ('server.py','local_mcp.py')]"
+          python -B -m unittest discover -s tests -p 'test_image_safety*.py' -v
